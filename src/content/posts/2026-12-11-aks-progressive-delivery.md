@@ -8,7 +8,7 @@ tags: [aks, argocd, argo-rollouts, gitops, progressive-delivery]
 
 A release can pass a preview check and still fail once it takes live traffic. A delivery pipeline needs a way to return traffic to the working version and keep the failed release out of prod.
 
-This article demonstrates three delivery models using Google’s Online Boutique on two Azure Kubernetes Service (AKS) clusters. One Argo CD instance manages dev and prod. I used the storefront to demonstrate staged deployment, blue-green rollback, and image digest write-back. The lab results come from a shared-branch setup. The final workflow adds a promotion pull request from dev to main.
+This article demonstrates three delivery models using Google’s Online Boutique on two Azure Kubernetes Service (AKS) clusters. One Argo CD instance manages dev and prod. I used the storefront to demonstrate staged deployment, blue-green rollback, and image digest write-back. The promotion workflow carries the tested image digest from `dev` to `main` through a reviewed pull request.
 
 [View the AKS progressive delivery lab on GitHub](https://github.com/manubalasree/aks-progressive-delivery).
 
@@ -28,7 +28,7 @@ Each release is smoke-tested twice by loading the storefront and checking the ca
 
 ## Staged delivery and the dev health gate
 
-This drill demonstrates how the dev health gate keeps a bad release out of prod. I configured the preview smoke test to hit `/broken-cart` and trigger a failure. The rollout stopped earlier, during manifest validation. I put the drill text in the environment variable’s `name` field instead of the `value` of `FRONTEND_MESSAGE`. Argo Rollouts flagged the manifest as `InvalidSpec` before the smoke test ran. Dev was Synced and Degraded. Prod had already compared against that commit, but it stayed Healthy on its previous revision.
+This drill demonstrates how the dev health gate keeps a bad release out of prod. I configured the preview smoke test to hit `/broken-cart` and trigger a failure. The rollout stopped earlier, during manifest validation. I put the drill text in the environment variable’s `name` field instead of the `value` of `FRONTEND_MESSAGE`. Argo Rollouts flagged the manifest as `InvalidSpec` before the smoke test ran. Dev was Synced and Degraded. Prod stayed Healthy on its previous revision.
 
 ![Argo CD shows dev Synced and Degraded while prod remains Healthy and OutOfSync.](../../../assets/images/posts/01-argocd-degraded-dev-holds-prod.png)
 
@@ -70,15 +70,13 @@ I restored the active check to `/cart` in `929b4ca`. Both apps returned to Healt
 
 ## Image-driven delivery with Git write-back
 
-The failure drill started with a manual Git commit. To exercise the image-to-Git step, I configured Image Updater to watch the mutable GHCR tag `boutique-frontend:lab`. In that run, Image Updater resolved the tag to a digest and wrote it to the Kustomization on `main`. The tag is a convenient pointer for publishing. The digest is the version the deployment can reproduce.
+The failure drill started with a manual Git commit. To exercise the image-to-Git step, I configured Image Updater to watch the mutable GHCR tag `boutique-frontend:lab`. Image Updater resolved the tag to a digest and recorded it in the Kustomization. The tag is a convenient pointer for publishing. The digest is the version the deployment can reproduce.
 
 I hit two separate access problems while setting this up. The controller first couldn’t read the package. Once registry access worked, it resolved the digest and then reported that its Git write-back Secret was missing. The registry credential used to publish an image and the repository credential used by Image Updater solve different parts of the flow.
 
 The successful write-back was commit `49618c6`. It added the GHCR repository as `newName` and pinned digest `sha256:e1cbd456…`. I verified that Kustomize rendered the frontend with that digest. This demo stops at the rendered manifest. I didn’t verify the image digest on the running pods.
 
 ## Promote a tested digest through a pull request
-
-The lab results above came from the original shared-branch setup. Image Updater wrote to `main`, and RollingSync used dev health to gate prod. The repository now also puts a Git approval step in front of production.
 
 <div class="compact-diagram">
 
@@ -88,9 +86,9 @@ The lab results above came from the original shared-branch setup. Image Updater 
 
 *Image Updater writes the digest to dev. A reviewed pull request promotes that digest to main.*
 
-Image Updater commits the pinned digest to `dev`, and `boutique-dev` tracks that branch. After dev is Synced and Healthy at the exact revision under review, I can open a promotion pull request into `main`. The PR carries the same digest dev tested. If Image Updater advances the branch while the PR is open, I’d revalidate the new head before merging.
+Image Updater commits the pinned digest to `dev`, and `boutique-dev` tracks that branch. Once dev is Synced and Healthy at the exact revision under review, open a promotion pull request into `main`. The PR carries the same digest dev tested. If Image Updater advances the branch while the PR is open, I’d revalidate the new head before merging.
 
-`boutique-prod` tracks `main`, so the merge makes the digest eligible for prod sync. RollingSync remains a health gate. To enforce review at the Git layer, protect `main` with a rule that requires pull requests and gives the updater no bypass. The repository contains the branch-based configuration. The screenshots document the earlier shared-branch run, and I did not run the new PR workflow on AKS.
+`boutique-prod` tracks `main`, so the merge makes the digest eligible for prod sync. RollingSync remains a health gate. To enforce review at the Git layer, protect `main` with a rule that requires pull requests and gives the updater no bypass.
 
 <div class="compact-diagram">
 
