@@ -5,11 +5,10 @@ import { description, title as siteTitle } from '../lib/site';
 
 interface Props {
   title: string;
-  collapsibleSidebar?: boolean;
+  articleLayout?: boolean;
 }
 
-const { title, collapsibleSidebar = false } = Astro.props;
-const Sidebar = collapsibleSidebar ? 'details' : 'div';
+const { title, articleLayout = false } = Astro.props;
 const profileLinks = [
   { title: 'Profile', url: 'https://profile.virtmicro.com/' },
   { title: 'GitHub', url: 'https://github.com/manubalasree' },
@@ -45,27 +44,22 @@ const sidebarLinks = [
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div class="split-layout">
-      <header class="mobile-header">
-        <a href="https://blog.virtmicro.com/" class="mobile-brand">
+    <div class:list={["split-layout", { "article-layout": articleLayout }]}>
+      <header class="top-header">
+        <a href="/" class="header-brand">
           <img src="/virtmicro-horizontal-color-800w.png" alt="VirtMicro Blog" />
         </a>
-        <details class="mobile-menu">
+        <nav class="quick-links" aria-label="Quick links">
+          <a href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>Home</a>
+          {profileLinks.map(({ title, url }) => <a href={url}>{title}</a>)}
+        </nav>
+        <details class="header-menu">
           <summary aria-label="Navigation menu"><span aria-hidden="true"></span></summary>
           <BlogNav mobile />
         </details>
-        <nav class="mobile-profile-links" aria-label="Profile and main site">
-          {profileLinks.map(({ title, url }) => <a href={url}>{title}</a>)}
-        </nav>
       </header>
-      <Sidebar class:list={[collapsibleSidebar ? 'article-sidebar' : 'sidebar']}>
-        {collapsibleSidebar && (
-          <summary class="sidebar-toggle">
-            <span class="sidebar-show">Show sidebar</span>
-            <span class="sidebar-hide">Hide sidebar</span>
-          </summary>
-        )}
-        <aside>
+      {!articleLayout && (
+        <aside class="sidebar">
           <img
             src="/virtmicro-horizontal-color-800w.png"
             alt="VirtMicro"
@@ -88,9 +82,9 @@ const sidebarLinks = [
             ))}
           </nav>
         </aside>
-      </Sidebar>
+      )}
       <main class="main-content" id="main">
-        <BlogNav />
+        {!articleLayout && <BlogNav />}
         <slot />
         <footer id="footer" class="blog-footer">
           {profileLinks.map(({ title, url }) => <a href={url}>{title}</a>)}
