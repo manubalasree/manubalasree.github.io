@@ -1,0 +1,32 @@
+---
+import { getEntry, render } from 'astro:content';
+import PostList from './PostList.astro';
+import BlogLayout from '../layouts/BlogLayout.astro';
+import { listPath, type Post } from '../lib/site';
+
+interface Props {
+  posts: Post[];
+  page: number;
+  totalPages: number;
+}
+
+const { posts, page, totalPages } = Astro.props;
+const welcome = await getEntry('pages', 'welcome');
+const { Content } = await render(welcome!);
+const title = page === 1 ? welcome!.data.title : `Posts · Page ${page}`;
+---
+
+<BlogLayout title={title}>
+  <div class="page-heading">
+    <h1>{title}</h1>
+    {page === 1 && <Content />}
+  </div>
+  <PostList posts={posts} />
+  {totalPages > 1 && (
+    <nav class="pagination" aria-label="Posts pages">
+      {page > 1 && <a rel="prev" href={listPath(page - 1)}>Newer posts</a>}
+      <span>Page {page} of {totalPages}</span>
+      {page < totalPages && <a rel="next" href={listPath(page + 1)}>Older posts</a>}
+    </nav>
+  )}
+</BlogLayout>

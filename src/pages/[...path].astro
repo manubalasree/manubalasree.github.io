@@ -1,0 +1,47 @@
+---
+import { render } from 'astro:content';
+import BlogLayout from '../layouts/BlogLayout.astro';
+import PostsPage from '../components/PostsPage.astro';
+import { archiveId, formatDate, getPosts, postPath, postsPerPage } from '../lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const totalPages = Math.ceil(posts.length / postsPerPage);
+  return [
+    ...posts.map((post) => ({
+      params: { path: postPath(post).slice(1, -1) },
+      props: { post },
+    })),
+    ...Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => {
+      const page = index + 2;
+      return {
+        params: { path: `page${page}` },
+        props: { posts: posts.slice((page - 1) * postsPerPage, page * postsPerPage), page, totalPages },
+      };
+    }),
+  ];
+}
+
+const post = 'post' in Astro.props ? Astro.props.post : undefined;
+const rendered = post ? await render(post) : undefined;
+const Content = rendered?.Content;
+---
+
+{post && Content ? (
+  <BlogLayout title={post.data.title}>
+    <article class="post">
+      <header>
+        <p class="post-meta"><time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time> · {post.data.author ?? 'Manu Balasree'}</p>
+        <h1>{post.data.title}</h1>
+      </header>
+      <div class="prose"><Content /></div>
+      <footer class="post-taxonomy">
+        {(['categories', 'tags'] as const).map((field) => (
+          <ul class="archive-links" aria-label={field}>
+            {post.data[field].map((name) => <li><a href={`/${field}/#${archiveId(name)}`}>{name}</a></li>)}
+          </ul>
+        ))}
+      </footer>
+    </article>
+  </BlogLayout>
+) : <PostsPage {...Astro.props} />}

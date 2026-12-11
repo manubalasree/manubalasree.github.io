@@ -1,0 +1,26 @@
+---
+import BlogLayout from '../layouts/BlogLayout.astro';
+import PostList from '../components/PostList.astro';
+import { archiveId, getPosts, groupPosts } from '../lib/site';
+
+interface Props {
+  field: 'categories' | 'tags';
+  title: string;
+}
+
+const { field, title } = Astro.props;
+const groups = groupPosts(await getPosts(), field);
+---
+
+<BlogLayout title={title}>
+  <div class="page-heading"><h1 id="page-title">{title}</h1></div>
+  <ul class="archive-links">
+    {groups.map(([name, posts]) => <li><a href={`#${archiveId(name)}`}>{name} ({posts.length})</a></li>)}
+  </ul>
+  {groups.map(([name, posts]) => (
+    <section class="archive-section" id={archiveId(name)}>
+      <h2>{name}</h2>
+      <PostList posts={posts} />
+    </section>
+  ))}
+</BlogLayout>

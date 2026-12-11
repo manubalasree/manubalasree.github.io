@@ -1,0 +1,15 @@
+---
+const links = [
+  { label: 'Posts', path: '/' },
+  { label: 'Categories', path: '/categories/' },
+  { label: 'Tags', path: '/tags/' },
+  { label: 'About', path: '/about/' },
+];
+const { mobile = false } = Astro.props;
+---
+
+<nav id={mobile ? undefined : "site-nav"} class={mobile ? 'nav-links' : 'blog-nav'} aria-label="Blog navigation">
+  {links.map(({ label, path }) => (
+    <a class:list={[mobile && 'nav-item']} href={path} aria-current={Astro.url.pathname === path ? 'page' : undefined}>{label}</a>
+  ))}
+</nav>
