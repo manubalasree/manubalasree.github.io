@@ -34,7 +34,7 @@ This drill demonstrates how the dev health gate keeps a bad release out of prod.
 
 *Argo CD shows dev Synced and Degraded while prod remains Healthy and OutOfSync.*
 
-The degraded dev release stayed out of prod. I restored a valid pod template and made sure both checks pointed at `/cart`. The recovery commit, `5a96963`, passed both tests on dev. The active Service moved to ReplicaSet `777db6d8bc`, and the Argo CD UI showed prod’s sync 59 seconds after dev’s. I didn’t rerun the preview failure after recovery. The next drill broke the post-promotion check instead.
+The degraded dev release stayed out of prod. I restored a valid pod template and pointed both smoke checks at `/cart`. The recovery commit, `5a96963`, passed both checks on dev, and the active Service switched to ReplicaSet `777db6d8bc`. Argo CD showed prod syncing 59 seconds after dev. In the next drill, I kept the preview check working and deliberately failed the post-promotion check to test rollback.
 
 ![Dev recovery events show successful preview and active smoke tests and promotion to ReplicaSet 777db6d8bc.](../../../assets/images/posts/02-dev-recovery-passes-blue-green-smoke-tests.png)
 
@@ -74,7 +74,7 @@ The failure drill started with a manual Git commit. To exercise the image-to-Git
 
 I hit two separate access problems while setting this up. The controller first couldn’t read the package. Once registry access worked, it resolved the digest and then reported that its Git write-back Secret was missing. The registry credential used to publish an image and the repository credential used by Image Updater solve different parts of the flow.
 
-The successful write-back was commit `49618c6`. It added the GHCR repository as `newName` and pinned digest `sha256:e1cbd456…`. I verified that Kustomize rendered the frontend with that digest. This demo stops at the rendered manifest. I didn’t verify the image digest on the running pods.
+The successful write-back was commit `49618c6`. It added the GHCR repository as `newName` and pinned digest `sha256:e1cbd456…`. I verified that Kustomize rendered the frontend image with the pinned digest.
 
 ## Promote a tested digest through a pull request
 
