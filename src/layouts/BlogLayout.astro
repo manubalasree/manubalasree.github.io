@@ -3,11 +3,23 @@ import '../styles/theme.css';
 import BlogNav from '../components/BlogNav.astro';
 import { description, title as siteTitle } from '../lib/site';
 
-const { title } = Astro.props;
+interface Props {
+  title: string;
+  collapsibleSidebar?: boolean;
+}
+
+const { title, collapsibleSidebar = false } = Astro.props;
+const Sidebar = collapsibleSidebar ? 'details' : 'div';
+const profileLinks = [
+  { title: 'Profile', url: 'https://profile.virtmicro.com/' },
+  { title: 'GitHub', url: 'https://github.com/manubalasree' },
+  { title: 'Main Site', url: 'https://www.virtmicro.com/' },
+];
+const [profile, github, mainSite] = profileLinks;
 const sidebarLinks = [
-  { title: 'Profile & Resume', url: 'https://profile.virtmicro.com/', icon: '👤' },
-  { title: 'GitHub', url: 'https://github.com/manubalasree', icon: '💻' },
-  { title: 'Main Site', url: 'https://www.virtmicro.com/', icon: '🌐' },
+  { ...profile, title: 'Profile & Resume', icon: '👤' },
+  { ...github, icon: '💻' },
+  { ...mainSite, icon: '🌐' },
 ];
 ---
 
@@ -42,34 +54,48 @@ const sidebarLinks = [
           <summary aria-label="Navigation menu"><span aria-hidden="true"></span></summary>
           <BlogNav mobile />
         </details>
-      </header>
-      <aside class="sidebar">
-        <img
-          src="/virtmicro-horizontal-color-800w.png"
-          alt="VirtMicro"
-          class="brand-logo"
-        />
-
-        <p class="sidebar-title">Manu Balasree</p>
-        <p class="sidebar-subtitle">Cloud Platform Architect & SRE</p>
-
-        <p class="sidebar-intro">
-          Cloud Platform Architect and SRE building resilient systems for modern infrastructure teams. I work across AWS, Kubernetes, observability, and platform reliability, with a focus on practical engineering and thoughtful operations. Outside of work, I co-host the Malayalam Story Time podcast with my wife.
-        </p>
-
-        <nav class="nav-links" aria-label="VirtMicro">
-          {sidebarLinks.map(({ title, url, icon }) => (
-            <a class="nav-item" href={url} target="_blank" rel="noopener noreferrer">
-              <span aria-hidden="true">{icon}</span>
-              <span>{title}</span>
-            </a>
-          ))}
+        <nav class="mobile-profile-links" aria-label="Profile and main site">
+          {profileLinks.map(({ title, url }) => <a href={url}>{title}</a>)}
         </nav>
-      </aside>
+      </header>
+      <Sidebar class:list={[collapsibleSidebar ? 'article-sidebar' : 'sidebar']}>
+        {collapsibleSidebar && (
+          <summary class="sidebar-toggle">
+            <span class="sidebar-show">Show sidebar</span>
+            <span class="sidebar-hide">Hide sidebar</span>
+          </summary>
+        )}
+        <aside>
+          <img
+            src="/virtmicro-horizontal-color-800w.png"
+            alt="VirtMicro"
+            class="brand-logo"
+          />
+
+          <p class="sidebar-title">Manu Balasree</p>
+          <p class="sidebar-subtitle">Cloud Platform Architect & SRE</p>
+
+          <p class="sidebar-intro">
+            Cloud Platform Architect and SRE building resilient systems for modern infrastructure teams. I work across AWS, Kubernetes, observability, and platform reliability, with a focus on practical engineering and thoughtful operations. Outside of work, I co-host the Malayalam Story Time podcast with my wife.
+          </p>
+
+          <nav class="nav-links" aria-label="VirtMicro">
+            {sidebarLinks.map(({ title, url, icon }) => (
+              <a class="nav-item" href={url} target="_blank" rel="noopener noreferrer">
+                <span aria-hidden="true">{icon}</span>
+                <span>{title}</span>
+              </a>
+            ))}
+          </nav>
+        </aside>
+      </Sidebar>
       <main class="main-content" id="main">
         <BlogNav />
         <slot />
-        <footer id="footer" class="blog-footer"><a href="/feed.xml">RSS</a></footer>
+        <footer id="footer" class="blog-footer">
+          {profileLinks.map(({ title, url }) => <a href={url}>{title}</a>)}
+          <a href="/feed.xml">RSS</a>
+        </footer>
       </main>
     </div>
   </body>

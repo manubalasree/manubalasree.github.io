@@ -28,7 +28,7 @@ const Content = rendered?.Content;
 ---
 
 {post && Content ? (
-  <BlogLayout title={post.data.title}>
+  <BlogLayout title={post.data.title} collapsibleSidebar>
     <article class="post">
       <header>
         <p class="post-meta"><time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time> · {post.data.author ?? 'Manu Balasree'}</p>
