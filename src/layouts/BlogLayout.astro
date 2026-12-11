@@ -4,10 +4,16 @@ import BlogNav from '../components/BlogNav.astro';
 import { description, title as siteTitle } from '../lib/site';
 
 const { title } = Astro.props;
+const profileLinks = [
+  { title: 'Profile', url: 'https://profile.virtmicro.com/' },
+  { title: 'GitHub', url: 'https://github.com/manubalasree' },
+  { title: 'Main Site', url: 'https://www.virtmicro.com/' },
+];
+const [profile, github, mainSite] = profileLinks;
 const sidebarLinks = [
-  { title: 'Profile & Resume', url: 'https://profile.virtmicro.com/', icon: '👤' },
-  { title: 'GitHub', url: 'https://github.com/manubalasree', icon: '💻' },
-  { title: 'Main Site', url: 'https://www.virtmicro.com/', icon: '🌐' },
+  { ...profile, title: 'Profile & Resume', icon: '👤' },
+  { ...github, icon: '💻' },
+  { ...mainSite, icon: '🌐' },
 ];
 ---
 
@@ -42,6 +48,9 @@ const sidebarLinks = [
           <summary aria-label="Navigation menu"><span aria-hidden="true"></span></summary>
           <BlogNav mobile />
         </details>
+        <nav class="mobile-profile-links" aria-label="Profile and main site">
+          {profileLinks.map(({ title, url }) => <a href={url}>{title}</a>)}
+        </nav>
       </header>
       <aside class="sidebar">
         <img
@@ -69,7 +78,10 @@ const sidebarLinks = [
       <main class="main-content" id="main">
         <BlogNav />
         <slot />
-        <footer id="footer" class="blog-footer"><a href="/feed.xml">RSS</a></footer>
+        <footer id="footer" class="blog-footer">
+          {profileLinks.map(({ title, url }) => <a href={url}>{title}</a>)}
+          <a href="/feed.xml">RSS</a>
+        </footer>
       </main>
     </div>
   </body>
