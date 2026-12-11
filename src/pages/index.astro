@@ -1,0 +1,8 @@
+---
+import PostsPage from '../components/PostsPage.astro';
+import { getPosts, postsPerPage } from '../lib/site';
+
+const posts = await getPosts();
+---
+
+<PostsPage posts={posts.slice(0, postsPerPage)} page={1} totalPages={Math.ceil(posts.length / postsPerPage)} />
