@@ -49,8 +49,7 @@ body {
   grid-template-columns: minmax(280px, 34%) minmax(0, 1fr);
 }
 
-.sidebar,
-.article-sidebar {
+.sidebar {
   position: sticky;
   top: 0;
   height: 100vh;
@@ -58,55 +57,6 @@ body {
   padding: var(--sidebar-padding);
   border-right: 1px solid var(--border);
   background: var(--sidebar-background);
-}
-
-@media (min-width: 768px) {
-  .split-layout:has(> .article-sidebar:not([open])) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-  }
-
-  .article-sidebar:not([open]) {
-    position: static;
-    width: min(100%, 1040px);
-    height: auto;
-    margin-inline: auto;
-    padding-block: 1.5rem 0;
-    overflow: visible;
-    border: 0;
-    background: transparent;
-  }
-
-  .article-sidebar:not([open]) + .main-content {
-    padding-top: 1.5rem;
-  }
-}
-
-.sidebar-toggle {
-  width: fit-content;
-  max-width: 100%;
-  padding: 0.5rem 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--nav-background);
-  color: var(--text);
-  font-size: var(--type-nav);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.sidebar-toggle:focus-visible {
-  outline: 3px solid var(--vm-sky);
-  outline-offset: 3px;
-}
-
-.article-sidebar[open] .sidebar-show,
-.article-sidebar:not([open]) .sidebar-hide {
-  display: none;
-}
-
-.article-sidebar > aside {
-  margin-top: 1.5rem;
 }
 
 .brand-logo {
@@ -180,8 +130,123 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
-.mobile-header {
+.top-header {
   display: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "brand menu" "links links";
+  position: relative;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  background: var(--sidebar-background);
+  border-bottom: 1px solid var(--border);
+  column-gap: 1rem;
+  row-gap: 0.5rem;
+}
+
+.quick-links {
+  grid-area: links;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.875rem;
+  font-size: 0.875rem;
+}
+
+.quick-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: 0.18em;
+}
+
+.quick-links a:hover,
+.quick-links a[aria-current="page"] {
+  text-decoration: underline;
+}
+
+.header-brand {
+  grid-area: brand;
+  justify-self: start;
+}
+
+.header-brand img {
+  display: block;
+  width: min(150px, 48vw);
+  height: auto;
+}
+
+.header-menu {
+  grid-area: menu;
+  justify-self: end;
+}
+
+.header-menu summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  list-style: none;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--nav-background);
+  cursor: pointer;
+}
+
+.header-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.header-menu summary:focus-visible {
+  outline: 3px solid var(--vm-sky);
+  outline-offset: 3px;
+}
+
+.header-menu summary span {
+  width: 20px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 1px;
+  box-shadow: 0 -6px currentColor, 0 6px currentColor;
+}
+
+.header-menu nav {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  right: 0;
+  left: 0;
+  padding: 0.75rem 1.5rem 1rem;
+  background: var(--sidebar-background);
+  border-bottom: 1px solid var(--border);
+}
+
+.article-layout {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+}
+
+.article-layout .top-header {
+  display: grid;
+}
+
+@media (min-width: 768px) {
+  .article-layout .top-header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "brand links menu";
+    column-gap: 2rem;
+    padding-inline: clamp(1.5rem, 6vw, 6rem);
+  }
+
+  .header-menu nav {
+    inset-inline: auto clamp(1.5rem, 6vw, 6rem);
+    width: 16rem;
+    border: 1px solid var(--border);
+    border-radius: 0 0 12px 12px;
+  }
 }
 
 @media (max-width: 767px) {
@@ -190,83 +255,12 @@ a:focus-visible {
     grid-template-rows: auto 1fr;
   }
 
-  .sidebar,
-  .article-sidebar {
+  .sidebar {
     display: none;
   }
 
-  .mobile-header {
+  .top-header {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    position: relative;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.75rem 1.5rem;
-    background: var(--sidebar-background);
-    border-bottom: 1px solid var(--border);
-    column-gap: 1rem;
-    row-gap: 0.5rem;
-  }
-
-  .mobile-profile-links {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1rem;
-    font-size: var(--type-nav);
-  }
-
-  .mobile-profile-links a {
-    padding-block: 0.375rem;
-    color: var(--accent);
-    text-underline-offset: 0.18em;
-  }
-
-  .mobile-brand img {
-    display: block;
-    width: min(150px, 48vw);
-    height: auto;
-  }
-
-  .mobile-menu summary {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    list-style: none;
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--nav-background);
-    cursor: pointer;
-  }
-
-  .mobile-menu summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .mobile-menu summary:focus-visible {
-    outline: 3px solid var(--vm-sky);
-    outline-offset: 3px;
-  }
-
-  .mobile-menu summary span {
-    width: 20px;
-    height: 2px;
-    background: currentColor;
-    border-radius: 1px;
-    box-shadow: 0 -6px currentColor, 0 6px currentColor;
-  }
-
-  .mobile-menu nav {
-    position: absolute;
-    z-index: 1;
-    top: 100%;
-    right: 0;
-    left: 0;
-    padding: 0.75rem 1.5rem 1rem;
-    background: var(--sidebar-background);
-    border-bottom: 1px solid var(--border);
   }
 }
 
@@ -361,7 +355,7 @@ a:focus-visible {
   }
 
   .brand-logo,
-  .mobile-brand img {
+  .header-brand img {
     background: var(--vm-mist);
     border-radius: 8px;
     padding: 0.4rem;
@@ -460,6 +454,24 @@ a:focus-visible {
 .blog-footer,
 .post-taxonomy {
   margin-top: 2.5rem;
+}
+
+.blog-footer {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.blog-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.blog-footer a:hover,
+.blog-footer a:focus-visible {
+  text-decoration: underline;
 }
 
 .post-taxonomy ul + ul {
