@@ -10,6 +10,8 @@ A release can pass a preview check and still fail once it takes live traffic. A 
 
 This article demonstrates three delivery models using Google’s Online Boutique on two Azure Kubernetes Service (AKS) clusters. One Argo CD instance manages dev and prod. I used the storefront to demonstrate staged deployment, blue-green rollback, and image digest write-back. The lab results come from a shared-branch setup. The final workflow adds a promotion pull request from dev to main.
 
+[View the AKS progressive delivery lab on GitHub](https://github.com/manubalasree/aks-progressive-delivery).
+
 ## Delivery models demonstrated
 
 | Delivery model | Tool | What it demonstrates |
