@@ -323,10 +323,49 @@ a:focus-visible {
   margin-inline: auto;
 }
 
-.prose table {
-  display: block;
+.prose .table-scroll {
   max-width: 100%;
+  margin-block: 1.5rem;
   overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.prose .table-scroll:focus-visible {
+  outline: 3px solid var(--vm-sky);
+  outline-offset: 3px;
+}
+
+.prose table {
+  width: 100%;
+  min-width: 28rem;
+  border-collapse: collapse;
+  font-size: var(--type-nav);
+}
+
+.prose th,
+.prose td {
+  padding: 0.65rem 0.85rem;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose th:not([align]),
+.prose td:not([align]) {
+  text-align: start;
+}
+
+.prose th {
+  background: var(--sidebar-background);
+  font-weight: 700;
+}
+
+.prose tbody tr:nth-child(even) {
+  background: var(--nav-background);
+}
+
+.prose tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 .prose pre,
