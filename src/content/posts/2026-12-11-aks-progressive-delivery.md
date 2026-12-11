@@ -78,7 +78,11 @@ The successful write-back was commit `49618c6`. It added the GHCR repository as 
 
 The lab results above came from the original shared-branch setup. Image Updater wrote to `main`, and RollingSync used dev health to gate prod. The repository now also puts a Git approval step in front of production.
 
+<div class="compact-diagram">
+
 ![Image-to-Git flow. Image Updater on dev AKS resolves the GHCR frontend tag to a SHA-256 digest and commits it to kustomization.yaml on the dev branch.](../../../assets/images/posts/06-image-updater-ghcr-digest-to-dev-branch.svg)
+
+</div>
 
 *Image Updater writes the digest to dev. A reviewed pull request promotes that digest to main.*
 
@@ -86,7 +90,11 @@ Image Updater commits the pinned digest to `dev`, and `boutique-dev` tracks that
 
 `boutique-prod` tracks `main`, so the merge makes the digest eligible for prod sync. RollingSync remains a health gate. To enforce review at the Git layer, protect `main` with a rule that requires pull requests and gives the updater no bypass. The repository contains the branch-based configuration. The screenshots document the earlier shared-branch run, and I did not run the new PR workflow on AKS.
 
+<div class="compact-diagram">
+
 ![Dev-to-prod promotion flow. Dev syncs the pinned digest and runs blue-green checks. Failed checks hold promotion. A reviewed PR moves the tested digest to main, where prod sync remains subject to RollingSync.](../../../assets/images/posts/07-dev-to-prod-pull-request-promotion.svg)
+
+</div>
 
 *Dev checks the candidate first. A manual PR merge promotes the tested digest to main, where RollingSync gates the prod sync.*
 

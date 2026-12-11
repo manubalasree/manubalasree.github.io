@@ -318,6 +318,11 @@ a:focus-visible {
   height: auto;
 }
 
+.prose .compact-diagram img {
+  max-width: min(94%, 42rem);
+  margin-inline: auto;
+}
+
 .prose table {
   display: block;
   max-width: 100%;
