@@ -162,8 +162,9 @@ a:focus-visible {
   text-underline-offset: 0.18em;
 }
 
+.quick-links a[href="/"],
 .quick-links a:hover,
-.quick-links a[aria-current="page"] {
+.quick-links a:focus-visible {
   text-decoration: underline;
 }
 
