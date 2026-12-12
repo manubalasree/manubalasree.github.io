@@ -406,6 +406,12 @@ a:focus-visible {
     padding: 0.4rem;
   }
 
+  .prose .compact-diagram img {
+    background: var(--vm-white);
+    padding: 0.75rem;
+    border-radius: 8px;
+  }
+
   .astro-code,
   .astro-code span {
     color: var(--shiki-dark) !important;
